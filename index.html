@@ -1,0 +1,2137 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ПРОДом — дашборд для новых клиентов</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root{
+      --bg:#f6f3ed;
+      --paper:#ffffff;
+      --paper2:#fbfaf7;
+      --ink:#26231f;
+      --muted:#6f6a61;
+      --line:#e5ded2;
+      --brand:#c97a28;
+      --brand-dark:#9c5618;
+      --green:#5c7c4c;
+      --green-dark:#38542f;
+      --blue:#496c82;
+      --sand:#efe3cf;
+      --danger:#b5674f;
+      --shadow:0 18px 50px rgba(55,42,25,.12);
+      --radius:24px;
+      --radius-sm:16px;
+      --max:1180px;
+    }
+
+    *{box-sizing:border-box}
+
+    html{
+      scroll-behavior:smooth;
+    }
+
+    body{
+      margin:0;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      color:var(--ink);
+      background:
+        radial-gradient(circle at 5% 5%, rgba(201,122,40,.16), transparent 32%),
+        radial-gradient(circle at 94% 8%, rgba(92,124,76,.14), transparent 35%),
+        linear-gradient(180deg,#fbf7ef 0%, var(--bg) 45%, #f5efe5 100%);
+      line-height:1.5;
+    }
+
+    a{
+      color:inherit;
+      text-decoration:none;
+    }
+
+    button,
+    input,
+    select,
+    textarea{
+      font:inherit;
+    }
+
+
+    /* Telegram Mini App helpers */
+    body.telegram-mini-app{
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .tg-user-chip{
+      display:none;
+      align-items:center;
+      gap:8px;
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.68);
+      border-radius:999px;
+      padding:8px 12px;
+      font-size:13px;
+      color:#615b51;
+      white-space:nowrap;
+    }
+
+    .telegram-mini-app .mock-badge{
+      display:none;
+    }
+
+    .wrap{
+      width:min(var(--max), calc(100% - 40px));
+      margin:0 auto;
+    }
+
+    .topbar{
+      position:sticky;
+      top:0;
+      z-index:50;
+      backdrop-filter:blur(18px);
+      background:rgba(246,243,237,.82);
+      border-bottom:1px solid rgba(229,222,210,.8);
+    }
+
+    .nav{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:24px;
+      min-height:76px;
+    }
+
+    .logo{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      min-width:170px;
+    }
+
+    .logo-mark{
+      width:46px;
+      height:46px;
+      border-radius:14px;
+      background:
+        linear-gradient(135deg,var(--green-dark),var(--green)),
+        linear-gradient(45deg,transparent 49%,rgba(255,255,255,.7) 50%,transparent 51%);
+      position:relative;
+      box-shadow:0 10px 25px rgba(56,84,47,.22);
+    }
+
+    .logo-mark:before{
+      content:"";
+      position:absolute;
+      width:23px;
+      height:16px;
+      border-radius:3px 3px 10px 10px;
+      background:#fff7e8;
+      left:11px;
+      bottom:11px;
+      clip-path:polygon(0 45%,50% 0,100% 45%,100% 100%,0 100%);
+    }
+
+    .logo-title{
+      font-size:20px;
+      font-weight:900;
+      letter-spacing:.01em;
+      line-height:1;
+    }
+
+    .logo-sub{
+      color:var(--muted);
+      font-size:12px;
+      margin-top:4px;
+    }
+
+    .nav-links{
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:6px;
+      flex-wrap:wrap;
+    }
+
+    .nav-links a{
+      padding:10px 12px;
+      border-radius:999px;
+      color:#504b43;
+      font-size:14px;
+      transition:.2s ease;
+    }
+
+    .nav-links a:hover{
+      background:rgba(201,122,40,.1);
+      color:var(--brand-dark);
+    }
+
+    .nav-cta{
+      display:flex;
+      align-items:center;
+      gap:10px;
+    }
+
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:8px;
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.68);
+      border-radius:999px;
+      padding:8px 12px;
+      font-size:13px;
+      color:#615b51;
+      white-space:nowrap;
+    }
+
+    .btn{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:10px;
+      border:0;
+      cursor:pointer;
+      border-radius:999px;
+      padding:14px 22px;
+      font-weight:800;
+      letter-spacing:.01em;
+      transition:.2s ease;
+      user-select:none;
+      text-align:center;
+      white-space:nowrap;
+    }
+
+    .btn.primary{
+      color:white;
+      background:linear-gradient(135deg,var(--brand),var(--brand-dark));
+      box-shadow:0 14px 26px rgba(201,122,40,.28);
+    }
+
+    .btn.primary:hover{
+      transform:translateY(-2px);
+      box-shadow:0 18px 34px rgba(201,122,40,.34);
+    }
+
+    .btn.secondary{
+      color:var(--green-dark);
+      background:rgba(92,124,76,.12);
+      border:1px solid rgba(92,124,76,.24);
+    }
+
+    .btn.secondary:hover{
+      background:rgba(92,124,76,.18);
+      transform:translateY(-2px);
+    }
+
+    .btn.ghost{
+      color:#4f473b;
+      background:#fff;
+      border:1px solid var(--line);
+    }
+
+    .btn.ghost:hover{
+      border-color:rgba(201,122,40,.38);
+      color:var(--brand-dark);
+      transform:translateY(-2px);
+    }
+
+    .hero{
+      padding:72px 0 42px;
+    }
+
+    .hero-grid{
+      display:grid;
+      grid-template-columns: 1.02fr .98fr;
+      gap:34px;
+      align-items:center;
+    }
+
+    .eyebrow{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:8px 12px;
+      border:1px solid rgba(92,124,76,.2);
+      color:var(--green-dark);
+      background:rgba(92,124,76,.1);
+      border-radius:999px;
+      font-size:13px;
+      font-weight:800;
+      margin-bottom:18px;
+    }
+
+    .dot{
+      width:8px;
+      height:8px;
+      border-radius:50%;
+      background:var(--green);
+      box-shadow:0 0 0 5px rgba(92,124,76,.16);
+    }
+
+    h1{
+      margin:0;
+      font-size:clamp(40px, 5.6vw, 72px);
+      line-height:.96;
+      letter-spacing:-.055em;
+      max-width:760px;
+    }
+
+    .lead{
+      margin:24px 0 0;
+      font-size:20px;
+      color:var(--muted);
+      max-width:670px;
+    }
+
+    .hero-actions{
+      display:flex;
+      flex-wrap:wrap;
+      gap:12px;
+      margin-top:30px;
+    }
+
+    .trust-row{
+      display:grid;
+      grid-template-columns:repeat(3, minmax(0,1fr));
+      gap:12px;
+      margin-top:32px;
+    }
+
+    .trust-card{
+      background:rgba(255,255,255,.72);
+      border:1px solid var(--line);
+      border-radius:18px;
+      padding:16px;
+      min-height:108px;
+    }
+
+    .trust-card strong{
+      display:block;
+      font-size:17px;
+      margin-bottom:6px;
+    }
+
+    .trust-card span{
+      color:var(--muted);
+      font-size:14px;
+    }
+
+    .hero-visual{
+      position:relative;
+      min-height:550px;
+      border-radius:34px;
+      overflow:hidden;
+      background:
+        linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.08)),
+        linear-gradient(145deg,#f0ddbd,#fff7eb 42%,#dfe7d8 100%);
+      box-shadow:var(--shadow);
+      border:1px solid rgba(255,255,255,.55);
+    }
+
+    .sun{
+      position:absolute;
+      width:122px;
+      height:122px;
+      border-radius:50%;
+      right:44px;
+      top:42px;
+      background:radial-gradient(circle,#ffd783 0 42%,rgba(255,196,95,.45) 43% 100%);
+      box-shadow:0 0 70px rgba(255,195,85,.55);
+    }
+
+    .house-scene{
+      position:absolute;
+      inset:0;
+      display:flex;
+      align-items:flex-end;
+      justify-content:center;
+      padding:44px;
+    }
+
+    .ground{
+      position:absolute;
+      left:0;
+      right:0;
+      bottom:0;
+      height:150px;
+      background:linear-gradient(180deg,rgba(92,124,76,.15),rgba(92,124,76,.35));
+      border-top-left-radius:55% 35%;
+      border-top-right-radius:55% 30%;
+    }
+
+    .house{
+      width:420px;
+      height:250px;
+      position:relative;
+      margin-bottom:78px;
+      transform:perspective(900px) rotateY(-5deg);
+      filter:drop-shadow(0 36px 28px rgba(58,45,29,.18));
+    }
+
+    .roof{
+      position:absolute;
+      left:22px;
+      top:0;
+      width:385px;
+      height:100px;
+      background:linear-gradient(135deg,#38542f,#5c7c4c);
+      clip-path:polygon(0 100%,50% 0,100% 100%);
+    }
+
+    .roof:after{
+      content:"";
+      position:absolute;
+      inset:13px 20px auto auto;
+      width:115px;
+      height:10px;
+      border-radius:999px;
+      background:rgba(255,255,255,.26);
+      transform:rotate(25deg);
+    }
+
+    .body-house{
+      position:absolute;
+      left:55px;
+      top:84px;
+      width:315px;
+      height:166px;
+      border-radius:12px 12px 20px 20px;
+      background:linear-gradient(135deg,#fff4df,#f0d3a3);
+      border:7px solid rgba(255,255,255,.72);
+      display:grid;
+      grid-template-columns:1fr 1fr 1fr;
+      gap:14px;
+      padding:32px 26px 0;
+    }
+
+    .window{
+      height:58px;
+      border-radius:13px;
+      background:
+        linear-gradient(90deg,transparent 48%,rgba(255,255,255,.75) 49% 51%,transparent 52%),
+        linear-gradient(180deg,transparent 48%,rgba(255,255,255,.75) 49% 51%,transparent 52%),
+        linear-gradient(135deg,#8eb1c1,#cce1e8);
+      box-shadow:inset 0 0 0 4px rgba(255,255,255,.58);
+    }
+
+    .door{
+      height:96px;
+      border-radius:13px 13px 0 0;
+      background:linear-gradient(160deg,#8d5b2f,#5f3d23);
+      margin-top:12px;
+      box-shadow:inset 0 0 0 4px rgba(255,255,255,.2);
+    }
+
+    .panel-stack{
+      position:absolute;
+      left:30px;
+      bottom:32px;
+      width:150px;
+      height:82px;
+      border-radius:14px;
+      background:linear-gradient(135deg,#d9c3a1,#f5e4c8);
+      border:1px solid rgba(123,94,48,.18);
+      transform:rotate(-3deg);
+      box-shadow:0 18px 25px rgba(77,54,27,.16);
+      overflow:hidden;
+    }
+
+    .panel-stack:before,
+    .panel-stack:after{
+      content:"";
+      position:absolute;
+      left:12px;
+      right:12px;
+      height:1px;
+      background:rgba(117,83,37,.22);
+    }
+
+    .panel-stack:before{top:28px}
+    .panel-stack:after{top:54px}
+
+    .mini-dashboard{
+      position:absolute;
+      right:26px;
+      bottom:28px;
+      width:255px;
+      background:rgba(255,255,255,.82);
+      backdrop-filter:blur(14px);
+      border:1px solid rgba(255,255,255,.75);
+      border-radius:22px;
+      padding:18px;
+      box-shadow:0 16px 40px rgba(54,42,28,.14);
+    }
+
+    .mini-dashboard h3{
+      margin:0 0 12px;
+      font-size:16px;
+    }
+
+    .bar{
+      height:11px;
+      border-radius:999px;
+      background:#eadfce;
+      overflow:hidden;
+      margin:9px 0;
+    }
+
+    .bar span{
+      display:block;
+      height:100%;
+      border-radius:999px;
+      background:linear-gradient(90deg,var(--green),var(--brand));
+    }
+
+    .section{
+      padding:72px 0;
+    }
+
+    .section.alt{
+      background:linear-gradient(180deg,rgba(255,255,255,.38),rgba(255,255,255,.08));
+      border-top:1px solid rgba(229,222,210,.68);
+      border-bottom:1px solid rgba(229,222,210,.68);
+    }
+
+    .section-head{
+      display:flex;
+      align-items:flex-end;
+      justify-content:space-between;
+      gap:24px;
+      margin-bottom:30px;
+    }
+
+    .section-kicker{
+      color:var(--brand-dark);
+      font-weight:900;
+      letter-spacing:.08em;
+      text-transform:uppercase;
+      font-size:12px;
+      margin-bottom:10px;
+    }
+
+    h2{
+      margin:0;
+      font-size:clamp(30px, 3.2vw, 48px);
+      line-height:1.04;
+      letter-spacing:-.04em;
+      max-width:850px;
+    }
+
+    .section-desc{
+      color:var(--muted);
+      max-width:500px;
+      margin:0;
+    }
+
+    .grid{
+      display:grid;
+      gap:18px;
+    }
+
+    .grid.cols-3{
+      grid-template-columns:repeat(3,minmax(0,1fr));
+    }
+
+    .grid.cols-4{
+      grid-template-columns:repeat(4,minmax(0,1fr));
+    }
+
+    .grid.cols-2{
+      grid-template-columns:repeat(2,minmax(0,1fr));
+    }
+
+    .card{
+      background:rgba(255,255,255,.76);
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      padding:24px;
+      box-shadow:0 8px 28px rgba(55,42,25,.05);
+      transition:.2s ease;
+    }
+
+    .card:hover{
+      transform:translateY(-3px);
+      box-shadow:0 18px 46px rgba(55,42,25,.1);
+    }
+
+    .icon{
+      width:48px;
+      height:48px;
+      border-radius:16px;
+      display:grid;
+      place-items:center;
+      font-size:23px;
+      background:linear-gradient(135deg,rgba(201,122,40,.17),rgba(92,124,76,.13));
+      border:1px solid rgba(201,122,40,.16);
+      margin-bottom:16px;
+    }
+
+    .card h3{
+      margin:0 0 10px;
+      font-size:22px;
+      letter-spacing:-.02em;
+    }
+
+    .card p{
+      margin:0;
+      color:var(--muted);
+    }
+
+    .tag-row{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      margin-top:16px;
+    }
+
+    .tag{
+      display:inline-flex;
+      border-radius:999px;
+      padding:6px 10px;
+      background:#f1e7d8;
+      color:#6f5132;
+      font-weight:800;
+      font-size:12px;
+    }
+
+    .process{
+      display:grid;
+      grid-template-columns:repeat(4,minmax(0,1fr));
+      gap:14px;
+      counter-reset:step;
+    }
+
+    .step{
+      position:relative;
+      min-height:170px;
+      border-radius:22px;
+      padding:20px;
+      background:#fff;
+      border:1px solid var(--line);
+      overflow:hidden;
+    }
+
+    .step:before{
+      counter-increment:step;
+      content:counter(step, decimal-leading-zero);
+      position:absolute;
+      right:16px;
+      top:10px;
+      color:rgba(201,122,40,.18);
+      font-weight:950;
+      font-size:52px;
+      letter-spacing:-.06em;
+      line-height:1;
+    }
+
+    .step strong{
+      display:block;
+      font-size:18px;
+      margin-bottom:8px;
+      position:relative;
+      z-index:1;
+    }
+
+    .step span{
+      display:block;
+      color:var(--muted);
+      font-size:14px;
+      position:relative;
+      z-index:1;
+    }
+
+    .calculator{
+      display:grid;
+      grid-template-columns:.95fr 1.05fr;
+      gap:22px;
+      align-items:stretch;
+    }
+
+    .calc-panel,
+    .result-panel{
+      background:#fff;
+      border:1px solid var(--line);
+      border-radius:30px;
+      padding:28px;
+      box-shadow:var(--shadow);
+    }
+
+    .form-grid{
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:14px;
+    }
+
+    .field{
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+    }
+
+    .field.full{
+      grid-column:1/-1;
+    }
+
+    label{
+      font-weight:850;
+      font-size:13px;
+      color:#4d463c;
+    }
+
+    select,
+    input,
+    textarea{
+      border:1px solid var(--line);
+      background:#fbfaf7;
+      border-radius:16px;
+      padding:13px 14px;
+      outline:none;
+      color:var(--ink);
+      transition:.18s ease;
+    }
+
+    select:focus,
+    input:focus,
+    textarea:focus{
+      border-color:rgba(201,122,40,.58);
+      box-shadow:0 0 0 4px rgba(201,122,40,.1);
+      background:#fff;
+    }
+
+    textarea{
+      min-height:112px;
+      resize:vertical;
+    }
+
+    .result-card{
+      border-radius:24px;
+      padding:24px;
+      background:
+        radial-gradient(circle at top right,rgba(201,122,40,.15),transparent 38%),
+        linear-gradient(135deg,#f8eedf,#ffffff);
+      border:1px solid rgba(201,122,40,.16);
+    }
+
+    .result-card .small{
+      color:var(--muted);
+      font-size:14px;
+      margin:0 0 8px;
+    }
+
+    .result-card .big{
+      font-size:32px;
+      line-height:1;
+      font-weight:950;
+      letter-spacing:-.04em;
+      margin:0 0 12px;
+    }
+
+    .result-list{
+      display:grid;
+      gap:10px;
+      margin:22px 0 0;
+    }
+
+    .result-list div{
+      display:flex;
+      align-items:flex-start;
+      gap:10px;
+      padding:12px 14px;
+      border:1px solid var(--line);
+      border-radius:16px;
+      background:rgba(255,255,255,.62);
+    }
+
+    .check{
+      color:var(--green);
+      font-weight:950;
+    }
+
+    .table-wrap{
+      overflow:auto;
+      border:1px solid var(--line);
+      border-radius:26px;
+      background:#fff;
+      box-shadow:0 8px 28px rgba(55,42,25,.05);
+    }
+
+    table{
+      width:100%;
+      border-collapse:collapse;
+      min-width:820px;
+    }
+
+    th,
+    td{
+      padding:18px 20px;
+      text-align:left;
+      vertical-align:top;
+      border-bottom:1px solid var(--line);
+    }
+
+    th{
+      background:#f5eadb;
+      color:#493d30;
+      font-size:14px;
+    }
+
+    td{
+      color:#5e574e;
+    }
+
+    tr:last-child td{
+      border-bottom:0;
+    }
+
+    td:first-child{
+      color:var(--ink);
+      font-weight:850;
+    }
+
+    .projects-filter{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      margin-bottom:22px;
+    }
+
+    .filter-btn{
+      border:1px solid var(--line);
+      background:#fff;
+      color:#5e574e;
+      border-radius:999px;
+      padding:10px 14px;
+      cursor:pointer;
+      font-weight:800;
+      transition:.18s ease;
+    }
+
+    .filter-btn.active,
+    .filter-btn:hover{
+      color:#fff;
+      background:var(--green);
+      border-color:var(--green);
+    }
+
+    .project-card{
+      overflow:hidden;
+      padding:0;
+    }
+
+    .project-image{
+      height:170px;
+      background:
+        linear-gradient(145deg,rgba(92,124,76,.2),rgba(201,122,40,.2)),
+        linear-gradient(180deg,#fbf1df,#e0e8d6);
+      position:relative;
+      display:flex;
+      align-items:flex-end;
+      justify-content:center;
+    }
+
+    .project-house{
+      width:180px;
+      height:95px;
+      margin-bottom:25px;
+      position:relative;
+      filter:drop-shadow(0 12px 16px rgba(72,54,28,.15));
+    }
+
+    .project-house:before{
+      content:"";
+      position:absolute;
+      inset:0;
+      top:26px;
+      background:#fff3df;
+      border:4px solid rgba(255,255,255,.72);
+      border-radius:10px 10px 15px 15px;
+    }
+
+    .project-house:after{
+      content:"";
+      position:absolute;
+      left:0;
+      top:0;
+      width:100%;
+      height:45px;
+      background:var(--green-dark);
+      clip-path:polygon(0 100%,50% 0,100% 100%);
+    }
+
+    .project-body{
+      padding:22px;
+    }
+
+    .project-meta{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:8px;
+      margin:16px 0;
+    }
+
+    .meta{
+      border-radius:14px;
+      background:#f7f1e8;
+      padding:10px;
+      font-size:12px;
+      color:var(--muted);
+    }
+
+    .meta strong{
+      display:block;
+      color:var(--ink);
+      font-size:15px;
+    }
+
+    .notice{
+      display:flex;
+      align-items:flex-start;
+      gap:14px;
+      padding:18px 20px;
+      border-radius:20px;
+      border:1px solid rgba(73,108,130,.2);
+      background:rgba(73,108,130,.08);
+      color:#405566;
+      margin-top:22px;
+    }
+
+    .notice strong{
+      color:#2f4656;
+    }
+
+    .split{
+      display:grid;
+      grid-template-columns:.9fr 1.1fr;
+      gap:24px;
+      align-items:start;
+    }
+
+    .sticky-note{
+      position:sticky;
+      top:100px;
+      border-radius:28px;
+      padding:28px;
+      background:
+        radial-gradient(circle at top right,rgba(92,124,76,.17),transparent 40%),
+        #fff;
+      border:1px solid var(--line);
+      box-shadow:var(--shadow);
+    }
+
+    .sticky-note h3{
+      margin:0 0 12px;
+      font-size:26px;
+      letter-spacing:-.03em;
+    }
+
+    .checklist{
+      display:grid;
+      gap:12px;
+    }
+
+    .check-item{
+      display:grid;
+      grid-template-columns:32px 1fr;
+      gap:12px;
+      align-items:start;
+      padding:16px;
+      border:1px solid var(--line);
+      border-radius:18px;
+      background:#fff;
+    }
+
+    .check-item b{
+      display:block;
+      margin-bottom:3px;
+    }
+
+    .check-item span{
+      color:var(--muted);
+      font-size:14px;
+    }
+
+    .cost-grid{
+      display:grid;
+      grid-template-columns:repeat(3,minmax(0,1fr));
+      gap:14px;
+    }
+
+    .cost-item{
+      padding:20px;
+      border-radius:22px;
+      background:#fff;
+      border:1px solid var(--line);
+    }
+
+    .cost-item small{
+      display:inline-flex;
+      margin-bottom:12px;
+      font-weight:950;
+      color:var(--brand-dark);
+      letter-spacing:.05em;
+      text-transform:uppercase;
+    }
+
+    .cost-item h3{
+      margin:0 0 8px;
+      font-size:20px;
+    }
+
+    .cost-item p{
+      margin:0;
+      color:var(--muted);
+    }
+
+    .faq{
+      display:grid;
+      gap:12px;
+    }
+
+    .faq-item{
+      border:1px solid var(--line);
+      background:#fff;
+      border-radius:20px;
+      overflow:hidden;
+    }
+
+    .faq-q{
+      width:100%;
+      border:0;
+      background:transparent;
+      padding:20px 22px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:20px;
+      cursor:pointer;
+      text-align:left;
+      font-weight:900;
+      color:var(--ink);
+    }
+
+    .faq-q span:last-child{
+      width:30px;
+      height:30px;
+      border-radius:50%;
+      display:grid;
+      place-items:center;
+      background:#f2eadf;
+      color:var(--brand-dark);
+      flex:0 0 auto;
+    }
+
+    .faq-a{
+      display:none;
+      padding:0 22px 22px;
+      color:var(--muted);
+    }
+
+    .faq-item.open .faq-a{
+      display:block;
+    }
+
+    .faq-item.open .faq-q span:last-child{
+      transform:rotate(45deg);
+    }
+
+    .cta-box{
+      border-radius:36px;
+      padding:38px;
+      background:
+        radial-gradient(circle at 12% 20%,rgba(255,255,255,.26),transparent 24%),
+        linear-gradient(135deg,var(--green-dark),var(--green) 55%,#7d8e48);
+      color:#fff;
+      box-shadow:0 24px 60px rgba(56,84,47,.22);
+      display:grid;
+      grid-template-columns:1fr .8fr;
+      gap:28px;
+      align-items:center;
+    }
+
+    .cta-box h2{
+      color:#fff;
+    }
+
+    .cta-box p{
+      color:rgba(255,255,255,.82);
+      max-width:630px;
+      font-size:18px;
+    }
+
+    .cta-actions{
+      display:flex;
+      flex-wrap:wrap;
+      gap:12px;
+      margin-top:24px;
+    }
+
+    .cta-box .btn.primary{
+      background:#fff;
+      color:var(--green-dark);
+      box-shadow:none;
+    }
+
+    .cta-box .btn.secondary{
+      background:rgba(255,255,255,.13);
+      color:#fff;
+      border-color:rgba(255,255,255,.28);
+    }
+
+    .lead-form{
+      background:rgba(255,255,255,.94);
+      border-radius:26px;
+      padding:24px;
+      color:var(--ink);
+      border:1px solid rgba(255,255,255,.62);
+    }
+
+    .lead-form h3{
+      margin:0 0 16px;
+      font-size:22px;
+    }
+
+    .lead-form .form-grid{
+      grid-template-columns:1fr;
+    }
+
+    footer{
+      padding:34px 0 48px;
+      color:var(--muted);
+      font-size:14px;
+    }
+
+    .footer-grid{
+      display:flex;
+      justify-content:space-between;
+      gap:20px;
+      flex-wrap:wrap;
+      border-top:1px solid var(--line);
+      padding-top:22px;
+    }
+
+    .mock-badge{
+      position:fixed;
+      right:18px;
+      bottom:18px;
+      z-index:60;
+      background:#fff;
+      border:1px solid var(--line);
+      border-radius:999px;
+      padding:10px 14px;
+      color:#6f6a61;
+      font-size:12px;
+      box-shadow:0 12px 30px rgba(55,42,25,.12);
+    }
+
+    @media (max-width:1040px){
+      .nav{
+        flex-wrap:wrap;
+        padding:14px 0;
+      }
+
+      .nav-links{
+        order:3;
+        width:100%;
+        justify-content:flex-start;
+      }
+
+      .hero-grid,
+      .calculator,
+      .split,
+      .cta-box{
+        grid-template-columns:1fr;
+      }
+
+      .hero-visual{
+        min-height:460px;
+      }
+
+      .grid.cols-4,
+      .grid.cols-3,
+      .cost-grid,
+      .process{
+        grid-template-columns:repeat(2,minmax(0,1fr));
+      }
+    }
+
+    @media (max-width:680px){
+      .wrap{
+        width:min(100% - 24px, var(--max));
+      }
+
+      .nav-cta .pill{
+        display:none;
+      }
+
+      .nav-links{
+        display:none;
+      }
+
+      .hero{
+        padding-top:42px;
+      }
+
+      .hero-actions,
+      .cta-actions{
+        flex-direction:column;
+      }
+
+      .btn{
+        width:100%;
+      }
+
+      .trust-row,
+      .grid.cols-2,
+      .grid.cols-3,
+      .grid.cols-4,
+      .process,
+      .cost-grid,
+      .form-grid{
+        grid-template-columns:1fr;
+      }
+
+      .section{
+        padding:50px 0;
+      }
+
+      .section-head{
+        align-items:flex-start;
+        flex-direction:column;
+      }
+
+      .hero-visual{
+        min-height:420px;
+      }
+
+      .house{
+        transform:scale(.76);
+        margin-bottom:88px;
+      }
+
+      .mini-dashboard{
+        width:auto;
+        left:18px;
+        right:18px;
+      }
+
+      .project-meta{
+        grid-template-columns:1fr;
+      }
+
+      .cta-box{
+        padding:26px;
+        border-radius:28px;
+      }
+
+      .mock-badge{
+        display:none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="topbar">
+    <div class="wrap nav">
+      <a class="logo" href="#top" aria-label="ПРОДом">
+        <div class="logo-mark"></div>
+        <div>
+          <div class="logo-title">ПРОДом</div>
+          <div class="logo-sub">PREFAB дома в Ульяновске</div>
+        </div>
+      </a>
+
+      <nav class="nav-links" aria-label="Основная навигация">
+        <a href="#scenarios">Для кого</a>
+        <a href="#tech">Технология</a>
+        <a href="#calc">Расчёт</a>
+        <a href="#projects">Проекты</a>
+        <a href="#steps">Этапы</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+
+      <div class="nav-cta">
+        <span class="tg-user-chip" id="tgUserChip"></span>
+        <span class="pill">Консультация без давления</span>
+        <a class="btn primary" href="#contact">Получить расчёт</a>
+      </div>
+    </div>
+  </div>
+
+  <main id="top">
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <div class="eyebrow"><span class="dot"></span> Клиентский дашборд ПРОДом</div>
+          <h1>Дом по технологии PREFAB без хаоса долгой стройки</h1>
+          <p class="lead">
+            Понятный маршрут для новых клиентов: выбрать сценарий жизни, проверить участок,
+            увидеть состав бюджета, сравнить технологии и сделать первый безопасный шаг.
+          </p>
+
+          <div class="hero-actions">
+            <a class="btn primary" href="#calc">Понять ориентир бюджета</a>
+            <a class="btn secondary" href="#land">Проверить участок</a>
+            <a class="btn ghost" href="#projects">Посмотреть проекты</a>
+          </div>
+
+          <div class="trust-row">
+            <div class="trust-card">
+              <strong>Быстрее</strong>
+              <span>Ключевые элементы готовятся заранее, а на участке меньше “мокрых” и хаотичных процессов.</span>
+            </div>
+            <div class="trust-card">
+              <strong>Понятнее</strong>
+              <span>Этапы, комплектация, платежи и зоны ответственности объясняются до старта.</span>
+            </div>
+            <div class="trust-card">
+              <strong>Спокойнее</strong>
+              <span>Сначала проверяем задачу, участок и бюджет, а не давим на немедленную покупку.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-visual" aria-label="Иллюстрация дома">
+          <div class="sun"></div>
+          <div class="house-scene">
+            <div class="ground"></div>
+            <div class="house">
+              <div class="roof"></div>
+              <div class="body-house">
+                <div class="window"></div>
+                <div class="door"></div>
+                <div class="window"></div>
+              </div>
+            </div>
+            <div class="panel-stack"></div>
+          </div>
+
+          <div class="mini-dashboard">
+            <h3>Ваш маршрут</h3>
+            <div class="bar"><span style="width:82%"></span></div>
+            <div class="bar"><span style="width:64%"></span></div>
+            <div class="bar"><span style="width:46%"></span></div>
+            <p style="margin:14px 0 0;color:var(--muted);font-size:13px;">
+              Проект → участок → расчёт → договор → производство → монтаж → приёмка
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="scenarios" class="section">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">01 / Сценарии клиентов</div>
+            <h2>Клиент выбирает не стены, а будущий образ жизни</h2>
+          </div>
+          <p class="section-desc">
+            Первый блок помогает человеку узнать себя и перейти к подходящему проекту без технической перегрузки.
+          </p>
+        </div>
+
+        <div class="grid cols-3">
+          <article class="card">
+            <div class="icon">⌂</div>
+            <h3>Дом для семьи</h3>
+            <p>3–4 спальни, кухня-гостиная, место хранения, 1–2 санузла и возможность жить постоянно.</p>
+            <div class="tag-row">
+              <span class="tag">100–140 м²</span>
+              <span class="tag">ИЖС</span>
+              <span class="tag">постоянно</span>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="icon">◇</div>
+            <h3>Дом вместо квартиры</h3>
+            <p>Компактный формат для тех, кто хочет участок, тишину и личное пространство без лишней площади.</p>
+            <div class="tag-row">
+              <span class="tag">65–95 м²</span>
+              <span class="tag">экономично</span>
+              <span class="tag">1 этаж</span>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="icon">☉</div>
+            <h3>Дом для родителей</h3>
+            <p>Одноэтажная планировка, минимум лестниц, понятное обслуживание и спокойная эксплуатация.</p>
+            <div class="tag-row">
+              <span class="tag">1 этаж</span>
+              <span class="tag">безопасно</span>
+              <span class="tag">тёплый дом</span>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="icon">☘</div>
+            <h3>Дача нового формата</h3>
+            <p>Не времянка, а полноценный красивый дом для выходных, отпуска и семейных встреч.</p>
+            <div class="tag-row">
+              <span class="tag">терраса</span>
+              <span class="tag">гости</span>
+              <span class="tag">выходные</span>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="icon">↗</div>
+            <h3>Инвестиционный дом</h3>
+            <p>Планировка для аренды, базы отдыха или гостевого формата: быстро, визуально понятно, ликвидно.</p>
+            <div class="tag-row">
+              <span class="tag">аренда</span>
+              <span class="tag">туризм</span>
+              <span class="tag">окупаемость</span>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="icon">✓</div>
+            <h3>Не знаете, что выбрать</h3>
+            <p>Дашборд ведёт по вопросам: состав семьи, участок, бюджет, сроки, ипотека, комплектация.</p>
+            <div class="tag-row">
+              <span class="tag">бриф</span>
+              <span class="tag">подбор</span>
+              <span class="tag">без давления</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="tech" class="section alt">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">02 / Технология простыми словами</div>
+            <h2>Как работает PREFAB: меньше хаоса на участке, больше подготовки заранее</h2>
+          </div>
+          <p class="section-desc">
+            Этот блок нужен для доверия: человек видит не “магическую технологию”, а понятную последовательность.
+          </p>
+        </div>
+
+        <div class="process">
+          <div class="step">
+            <strong>Проект</strong>
+            <span>Подбираем планировку, площадь, фасад, сценарий жизни и комплектацию.</span>
+          </div>
+          <div class="step">
+            <strong>Завод</strong>
+            <span>Основные элементы дома производятся заранее с контролем геометрии и состава.</span>
+          </div>
+          <div class="step">
+            <strong>Участок</strong>
+            <span>Проверяем подъезд, фундамент, коммуникации, рельеф и ограничения.</span>
+          </div>
+          <div class="step">
+            <strong>Монтаж</strong>
+            <span>Домокомплект собирается на подготовленном основании по согласованному графику.</span>
+          </div>
+          <div class="step">
+            <strong>Инженерия</strong>
+            <span>Планируем отопление, электричество, воду, канализацию и вентиляцию.</span>
+          </div>
+          <div class="step">
+            <strong>Отделка</strong>
+            <span>Выбираем уровень готовности: тёплый контур, под отделку или под ключ.</span>
+          </div>
+          <div class="step">
+            <strong>Приёмка</strong>
+            <span>Фиксируем результат, проверяем узлы, документы и список выполненных работ.</span>
+          </div>
+          <div class="step">
+            <strong>Сопровождение</strong>
+            <span>Клиент понимает, куда обращаться после завершения основного этапа.</span>
+          </div>
+        </div>
+
+        <div class="notice">
+          <div class="check">●</div>
+          <div>
+            <strong>Лояльная позиция:</strong>
+            PREFAB не нужно подавать как “идеальную технологию для всех”. Лучше показать, для каких задач она рациональна:
+            быстрый старт, понятная комплектация, современный внешний вид и управляемый процесс.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="calc" class="section">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">03 / Калькулятор спокойствия</div>
+            <h2>Не “цена за квадрат”, а понятный ориентир бюджета</h2>
+          </div>
+          <p class="section-desc">
+            Демонстрационный расчёт показывает не точную смету, а маршрут: что уже понятно, что нужно уточнить, где возможны доплаты.
+          </p>
+        </div>
+
+        <div class="calculator">
+          <div class="calc-panel">
+            <div class="form-grid">
+              <div class="field">
+                <label for="purpose">Для кого дом?</label>
+                <select id="purpose">
+                  <option value="family">Для семьи</option>
+                  <option value="couple">Для пары / вместо квартиры</option>
+                  <option value="parents">Для родителей</option>
+                  <option value="dacha">Для дачи</option>
+                  <option value="investment">Для инвестиций</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="area">Площадь</label>
+                <select id="area">
+                  <option value="80">до 80 м²</option>
+                  <option value="110" selected>80–110 м²</option>
+                  <option value="140">110–140 м²</option>
+                  <option value="160">140+ м²</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="floors">Этажность</label>
+                <select id="floors">
+                  <option value="one">1 этаж</option>
+                  <option value="two">2 этажа</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="land">Участок есть?</label>
+                <select id="landSelect">
+                  <option value="yes">Да, есть</option>
+                  <option value="search">Пока выбираю</option>
+                  <option value="no">Нет</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="communications">Коммуникации</label>
+                <select id="communications">
+                  <option value="full">Есть основные</option>
+                  <option value="partial" selected>Частично</option>
+                  <option value="none">Нет / не знаю</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="finish">Готовность</label>
+                <select id="finish">
+                  <option value="shell">Тёплый контур</option>
+                  <option value="pre">Под отделку</option>
+                  <option value="turnkey" selected>Под ключ</option>
+                </select>
+              </div>
+
+              <div class="field full">
+                <button class="btn primary" type="button" onclick="updateCalc()">Обновить ориентир</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="result-panel">
+            <div class="result-card">
+              <p class="small">Предварительный сценарий</p>
+              <p class="big" id="resultTitle">Дом 80–110 м² для семьи</p>
+              <p id="resultText">
+                Подойдёт проект с 2–3 спальнями, кухней-гостиной, санузлом, техзоной и возможностью террасы.
+              </p>
+            </div>
+
+            <div class="result-list">
+              <div><span class="check">✓</span><span id="resultArea">Рекомендуемый диапазон: 80–110 м².</span></div>
+              <div><span class="check">✓</span><span id="resultNeed">Для точного расчёта нужно проверить участок, фундамент, доставку и инженерные решения.</span></div>
+              <div><span class="check">✓</span><span id="resultNext">Безопасный следующий шаг: отправить участок и пожелания на предварительную проверку.</span></div>
+            </div>
+
+            <div class="notice">
+              <div class="check">!</div>
+              <div>
+                <strong>Важно для реального сайта:</strong>
+                здесь можно подключить настоящую CRM-форму, квиз, PDF-отчёт или автоматическую заявку в мессенджер.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="cost" class="section alt">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">04 / Состав стоимости</div>
+            <h2>Клиенту важно видеть, из чего складывается бюджет</h2>
+          </div>
+          <p class="section-desc">
+            Честный блок со структурой расходов снижает недоверие сильнее, чем обещание “самой выгодной цены”.
+          </p>
+        </div>
+
+        <div class="cost-grid">
+          <div class="cost-item">
+            <small>Дом</small>
+            <h3>Домокомплект</h3>
+            <p>Стеновые элементы, фасадные решения, комплектация по выбранному проекту.</p>
+          </div>
+          <div class="cost-item">
+            <small>Основание</small>
+            <h3>Фундамент</h3>
+            <p>Зависит от грунта, уклона, геологии, веса дома и особенностей участка.</p>
+          </div>
+          <div class="cost-item">
+            <small>Логистика</small>
+            <h3>Доставка</h3>
+            <p>Маршрут от производства до участка, подъезд техники и место разгрузки.</p>
+          </div>
+          <div class="cost-item">
+            <small>Работы</small>
+            <h3>Монтаж</h3>
+            <p>Сборка домокомплекта на подготовленном фундаменте по согласованным этапам.</p>
+          </div>
+          <div class="cost-item">
+            <small>Комфорт</small>
+            <h3>Инженерия</h3>
+            <p>Отопление, электричество, водоснабжение, канализация, вентиляция.</p>
+          </div>
+          <div class="cost-item">
+            <small>Финиш</small>
+            <h3>Отделка</h3>
+            <p>Уровень готовности: тёплый контур, под отделку или под ключ.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="projects" class="section">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">05 / Каталог как подборщик</div>
+            <h2>Проекты лучше показывать через задачи клиента</h2>
+          </div>
+          <p class="section-desc">
+            В настоящей версии сюда можно подгрузить реальные проекты DOMOLIT/ПРОДом, цены, фото, планировки и комплектации.
+          </p>
+        </div>
+
+        <div class="projects-filter">
+          <button class="filter-btn active" data-filter="all">Все</button>
+          <button class="filter-btn" data-filter="family">Для семьи</button>
+          <button class="filter-btn" data-filter="compact">Компактные</button>
+          <button class="filter-btn" data-filter="dacha">Дача</button>
+          <button class="filter-btn" data-filter="investment">Инвестиции</button>
+        </div>
+
+        <div class="grid cols-3" id="projectGrid">
+          <article class="card project-card" data-type="compact family">
+            <div class="project-image"><div class="project-house"></div></div>
+            <div class="project-body">
+              <h3>Дом 86 м²</h3>
+              <p>Рациональный формат для пары или семьи с одним ребёнком.</p>
+              <div class="project-meta">
+                <div class="meta"><strong>2–3</strong> спальни</div>
+                <div class="meta"><strong>1</strong> этаж</div>
+                <div class="meta"><strong>86</strong> м²</div>
+              </div>
+              <a class="btn secondary" href="#contact">Хочу расчёт</a>
+            </div>
+          </article>
+
+          <article class="card project-card" data-type="family">
+            <div class="project-image"><div class="project-house"></div></div>
+            <div class="project-body">
+              <h3>Дом 116 м²</h3>
+              <p>Семейная планировка с кухней-гостиной, спальнями и зоной хранения.</p>
+              <div class="project-meta">
+                <div class="meta"><strong>3</strong> спальни</div>
+                <div class="meta"><strong>1–2</strong> санузла</div>
+                <div class="meta"><strong>116</strong> м²</div>
+              </div>
+              <a class="btn secondary" href="#contact">Хочу расчёт</a>
+            </div>
+          </article>
+
+          <article class="card project-card" data-type="family investment">
+            <div class="project-image"><div class="project-house"></div></div>
+            <div class="project-body">
+              <h3>Дом 134 м²</h3>
+              <p>Больше пространства для семьи, кабинета, гостей или мастер-спальни.</p>
+              <div class="project-meta">
+                <div class="meta"><strong>3–4</strong> спальни</div>
+                <div class="meta"><strong>2</strong> санузла</div>
+                <div class="meta"><strong>134</strong> м²</div>
+              </div>
+              <a class="btn secondary" href="#contact">Хочу расчёт</a>
+            </div>
+          </article>
+
+          <article class="card project-card" data-type="compact dacha">
+            <div class="project-image"><div class="project-house"></div></div>
+            <div class="project-body">
+              <h3>Дом 65 м²</h3>
+              <p>Компактный дом для дачи, родителей или спокойного старта за городом.</p>
+              <div class="project-meta">
+                <div class="meta"><strong>1–2</strong> спальни</div>
+                <div class="meta"><strong>1</strong> этаж</div>
+                <div class="meta"><strong>65</strong> м²</div>
+              </div>
+              <a class="btn secondary" href="#contact">Хочу расчёт</a>
+            </div>
+          </article>
+
+          <article class="card project-card" data-type="dacha investment">
+            <div class="project-image"><div class="project-house"></div></div>
+            <div class="project-body">
+              <h3>Гостевой дом</h3>
+              <p>Формат для аренды, базы отдыха, гостевого участка или семейных выходных.</p>
+              <div class="project-meta">
+                <div class="meta"><strong>2</strong> спальни</div>
+                <div class="meta"><strong>терраса</strong></div>
+                <div class="meta"><strong>80+</strong> м²</div>
+              </div>
+              <a class="btn secondary" href="#contact">Хочу расчёт</a>
+            </div>
+          </article>
+
+          <article class="card project-card" data-type="family">
+            <div class="project-image"><div class="project-house"></div></div>
+            <div class="project-body">
+              <h3>Индивидуальная адаптация</h3>
+              <p>Когда нужен не новый хаос, а аккуратная настройка типового решения под семью.</p>
+              <div class="project-meta">
+                <div class="meta"><strong>по брифу</strong></div>
+                <div class="meta"><strong>участок</strong></div>
+                <div class="meta"><strong>бюджет</strong></div>
+              </div>
+              <a class="btn secondary" href="#contact">Обсудить</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="land" class="section alt">
+      <div class="wrap split">
+        <div class="sticky-note">
+          <div class="section-kicker">06 / Проверка участка</div>
+          <h3>Сильный лид-магнит для тёплых клиентов</h3>
+          <p style="color:var(--muted);margin:0 0 20px;">
+            Большинство людей не знают, подходит ли их участок под дом. Проверка участка помогает начать диалог без давления.
+          </p>
+          <a class="btn primary" href="#contact">Отправить участок</a>
+        </div>
+
+        <div class="checklist">
+          <div class="check-item">
+            <div class="check">✓</div>
+            <div><b>Локация участка</b><span>Нужна для понимания логистики, доставки и удалённости от Ульяновска.</span></div>
+          </div>
+          <div class="check-item">
+            <div class="check">✓</div>
+            <div><b>Подъезд техники</b><span>Важно заранее понять, сможет ли транспорт заехать и разгрузиться.</span></div>
+          </div>
+          <div class="check-item">
+            <div class="check">✓</div>
+            <div><b>Рельеф и грунт</b><span>Уклон, влажность и геология влияют на фундамент и подготовку.</span></div>
+          </div>
+          <div class="check-item">
+            <div class="check">✓</div>
+            <div><b>Коммуникации</b><span>Электричество, вода, газ, септик и отопление меняют бюджет и сроки.</span></div>
+          </div>
+          <div class="check-item">
+            <div class="check">✓</div>
+            <div><b>Правовой статус</b><span>ИЖС, СНТ, отступы, ограничения и документы лучше проверить до выбора проекта.</span></div>
+          </div>
+          <div class="check-item">
+            <div class="check">✓</div>
+            <div><b>Фото и видео участка</b><span>Даже простые фото помогают менеджеру быстрее дать первичный комментарий.</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="compare" class="section">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">07 / Честное сравнение</div>
+            <h2>Не спорим с технологиями, а помогаем выбрать рационально</h2>
+          </div>
+          <p class="section-desc">
+            Такой тон выглядит зрелым: компания не обесценивает конкурентов, а спокойно объясняет, где PREFAB уместен.
+          </p>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Критерий</th>
+                <th>PREFAB</th>
+                <th>Газобетон / кирпич</th>
+                <th>Каркас</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Скорость</td>
+                <td>Выше за счёт заводской подготовки элементов.</td>
+                <td>Обычно дольше, больше работ на участке.</td>
+                <td>Быстро, но зависит от проекта и бригады.</td>
+              </tr>
+              <tr>
+                <td>Контроль качества</td>
+                <td>Часть контроля переносится на производство.</td>
+                <td>Сильно зависит от исполнения на объекте.</td>
+                <td>Критично зависит от сборки и узлов.</td>
+              </tr>
+              <tr>
+                <td>Предсказуемость</td>
+                <td>Выше при типовом проекте и понятной комплектации.</td>
+                <td>Может снижаться из-за изменений в процессе.</td>
+                <td>Средняя, зависит от дисциплины подрядчика.</td>
+              </tr>
+              <tr>
+                <td>Гибкость изменений</td>
+                <td>Лучше менять до запуска производства.</td>
+                <td>Гибче на старте, но дороже при переделках.</td>
+                <td>Возможна, но есть конструктивные ограничения.</td>
+              </tr>
+              <tr>
+                <td>Для кого</td>
+                <td>Нужен современный дом с понятным маршрутом.</td>
+                <td>Нужна традиционная технология и долгий цикл не пугает.</td>
+                <td>Нужен лёгкий формат, но важен контроль качества.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="steps" class="section alt">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">08 / Маршрут строительства</div>
+            <h2>Клиент должен понимать, что будет после заявки</h2>
+          </div>
+          <p class="section-desc">
+            Дорожная карта снижает тревожность: этапы, документы, решения и ответственные становятся видимыми.
+          </p>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Этап</th>
+                <th>Что происходит</th>
+                <th>Что получает клиент</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>1. Консультация</td>
+                <td>Бриф: семья, участок, бюджет, сроки, ипотека, пожелания.</td>
+                <td>Понимание, подходит ли PREFAB под задачу.</td>
+              </tr>
+              <tr>
+                <td>2. Подбор проекта</td>
+                <td>Выбор 2–3 вариантов по площади, планировке и сценарию жизни.</td>
+                <td>Короткий список подходящих решений.</td>
+              </tr>
+              <tr>
+                <td>3. Проверка участка</td>
+                <td>Подъезд, рельеф, коммуникации, фундамент, ограничения.</td>
+                <td>Список рисков и уточнений до расчёта.</td>
+              </tr>
+              <tr>
+                <td>4. Расчёт</td>
+                <td>Комплектация, домокомплект, доставка, монтаж, инженерия, отделка.</td>
+                <td>Предварительная смета и варианты оптимизации.</td>
+              </tr>
+              <tr>
+                <td>5. Договор</td>
+                <td>Фиксация состава работ, этапов оплаты и зон ответственности.</td>
+                <td>Понятные условия старта.</td>
+              </tr>
+              <tr>
+                <td>6. Производство и монтаж</td>
+                <td>Подготовка домокомплекта, доставка, сборка, контроль этапов.</td>
+                <td>Дом на участке по согласованному маршруту.</td>
+              </tr>
+              <tr>
+                <td>7. Приёмка</td>
+                <td>Проверка выполненных работ, документы, чек-лист.</td>
+                <td>Понимание результата и дальнейших действий.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" class="section">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">09 / Частые сомнения</div>
+            <h2>FAQ должен не “продавать”, а спокойно снимать страхи</h2>
+          </div>
+          <p class="section-desc">
+            В этом блоке лучше отвечать честно: что зависит от проекта, участка, комплектации, инженерии и монтажа.
+          </p>
+        </div>
+
+        <div class="faq">
+          <div class="faq-item open">
+            <button class="faq-q" type="button"><span>PREFAB — это капитальный дом или времянка?</span><span>+</span></button>
+            <div class="faq-a">
+              Это капитальный домовой формат при корректном проектировании, основании, инженерных решениях и монтаже.
+              Важно показывать клиенту документы, состав комплекта и реальные этапы сборки.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-q" type="button"><span>Можно ли жить зимой?</span><span>+</span></button>
+            <div class="faq-a">
+              Нужно оценивать не только стену, а весь контур: окна, кровлю, отопление, вентиляцию, мостики холода и качество монтажа.
+              Поэтому в дашборде лучше объяснять систему дома целиком.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-q" type="button"><span>Почему нельзя сразу назвать точную цену?</span><span>+</span></button>
+            <div class="faq-a">
+              Потому что итог зависит от участка, фундамента, доставки, инженерии, отделки, коммуникаций и выбранной комплектации.
+              Честнее показывать диапазон и список факторов, которые нужно уточнить.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-q" type="button"><span>Можно ли изменить планировку?</span><span>+</span></button>
+            <div class="faq-a">
+              Обычно изменения лучше обсуждать до запуска производства. Так проще сохранить технологичность, сроки и бюджет.
+              В дашборде стоит показывать: “что можно адаптировать”, “что лучше не менять”, “что влияет на цену”.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-q" type="button"><span>Что может увеличить срок или бюджет?</span><span>+</span></button>
+            <div class="faq-a">
+              Сложный подъезд, уклон участка, отсутствие геологии, изменения после согласования, удалённость, коммуникации,
+              нестандартная отделка и ожидание банковского решения.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact" class="section">
+      <div class="wrap">
+        <div class="cta-box">
+          <div>
+            <div class="section-kicker" style="color:rgba(255,255,255,.72);">10 / Следующий безопасный шаг</div>
+            <h2>Получите персональный маршрут строительства</h2>
+            <p>
+              Можно начать мягко: не “купить дом”, а проверить участок, подобрать 2–3 проекта и понять,
+              какой бюджетный сценарий реалистичен.
+            </p>
+            <div class="cta-actions">
+              <a class="btn primary" href="#leadName">Заполнить короткую форму</a>
+              <a class="btn secondary" href="#calc">Вернуться к калькулятору</a>
+            </div>
+          </div>
+
+          <form class="lead-form" id="leadForm">
+            <h3>Заявка на консультацию</h3>
+            <div class="form-grid">
+              <div class="field">
+                <label for="leadName">Имя</label>
+                <input id="leadName" type="text" autocomplete="name" placeholder="Например, Татьяна" />
+              </div>
+              <div class="field">
+                <label for="leadPhone">Телефон / мессенджер</label>
+                <input id="leadPhone" type="text" autocomplete="tel" placeholder="+7..." />
+              </div>
+              <div class="field">
+                <label for="leadGoal">Что хотите получить?</label>
+                <select id="leadGoal">
+                  <option>Проверить участок</option>
+                  <option>Подобрать проект</option>
+                  <option>Получить ориентир бюджета</option>
+                  <option>Обсудить ипотеку</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="leadComment">Комментарий</label>
+                <textarea id="leadComment" placeholder="Есть ли участок, какая площадь интересует, когда хотите строиться?"></textarea>
+              </div>
+              <button class="btn primary" type="submit">Отправить заявку</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-grid">
+      <div>
+        <strong>ПРОДом</strong><br />
+        Демонстрационный HTML-макет клиентского дашборда.
+      </div>
+      <div>
+        Тексты, цены, реальные проекты, документы и юридические формулировки нужно проверить перед публикацией.
+      </div>
+    </div>
+  </footer>
+
+  <div class="mock-badge">HTML-прототип · не финальный сайт</div>
+
+  <script>
+    function updateCalc(){
+      const purpose = document.getElementById('purpose').value;
+      const area = document.getElementById('area').value;
+      const finish = document.getElementById('finish').value;
+      const communications = document.getElementById('communications').value;
+      const land = document.getElementById('landSelect').value;
+
+      const titles = {
+        family: 'дом для семьи',
+        couple: 'дом вместо квартиры',
+        parents: 'дом для родителей',
+        dacha: 'дачный дом нового формата',
+        investment: 'инвестиционный дом'
+      };
+
+      const areaText = {
+        80: 'до 80 м²',
+        110: '80–110 м²',
+        140: '110–140 м²',
+        160: '140+ м²'
+      };
+
+      const planText = {
+        family: 'Подойдёт проект с 2–3 спальнями, кухней-гостиной, техзоной и местом хранения.',
+        couple: 'Подойдёт компактный одноэтажный дом с рациональной планировкой и низкой лишней площадью.',
+        parents: 'Подойдёт одноэтажный дом без сложных лестниц, с удобным санузлом и понятной эксплуатацией.',
+        dacha: 'Подойдёт дом с террасой, гостевой зоной и возможностью приезжать в разные сезоны.',
+        investment: 'Подойдёт планировка с понятным зонированием, привлекательным фасадом и простой эксплуатацией.'
+      };
+
+      const finishText = {
+        shell: 'Вы выбрали тёплый контур: отдельно нужно планировать инженерные системы и отделку.',
+        pre: 'Вы выбрали формат под отделку: важно заранее согласовать инженерные выводы и черновые работы.',
+        turnkey: 'Вы выбрали формат под ключ: нужно детально согласовать отделку, инженерию и комплектацию.'
+      };
+
+      const commText = {
+        full: 'Коммуникации уже есть — расчёт будет точнее после проверки мощности, ввода и расположения.',
+        partial: 'Коммуникации частично есть — потребуется уточнить, что подключено и что нужно делать отдельно.',
+        none: 'Коммуникаций нет или статус неизвестен — это важный фактор бюджета и сроков.'
+      };
+
+      const landText = {
+        yes: 'Следующий шаг: отправить адрес, фото и данные участка на предварительную проверку.',
+        search: 'Следующий шаг: выбрать участок с учётом подъезда, коммуникаций и ограничений до покупки.',
+        no: 'Следующий шаг: сначала определить район, бюджет участка и требования к коммуникациям.'
+      };
+
+      document.getElementById('resultTitle').textContent = 'Дом ' + areaText[area] + ': ' + titles[purpose];
+      document.getElementById('resultText').textContent = planText[purpose];
+      document.getElementById('resultArea').textContent = 'Рекомендуемый диапазон: ' + areaText[area] + '.';
+      document.getElementById('resultNeed').textContent = finishText[finish] + ' ' + commText[communications];
+      document.getElementById('resultNext').textContent = landText[land];
+    }
+
+    document.querySelectorAll('.faq-q').forEach(button => {
+      button.addEventListener('click', () => {
+        button.closest('.faq-item').classList.toggle('open');
+      });
+    });
+
+    document.querySelectorAll('.filter-btn').forEach(button => {
+      button.addEventListener('click', () => {
+        const filter = button.dataset.filter;
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        button.classList.add('active');
+
+        document.querySelectorAll('.project-card').forEach(card => {
+          const types = card.dataset.type;
+          card.style.display = filter === 'all' || types.includes(filter) ? '' : 'none';
+        });
+      });
+    });
+
+
+    function initTelegramMiniApp(){
+      const tg = window.Telegram && window.Telegram.WebApp;
+      if (!tg) return;
+
+      document.body.classList.add('telegram-mini-app');
+      tg.ready();
+      tg.expand();
+
+      const user = tg.initDataUnsafe && tg.initDataUnsafe.user;
+      if (user) {
+        const chip = document.getElementById('tgUserChip');
+        const name = user.first_name || user.username || 'клиент';
+        chip.textContent = 'Telegram: ' + name;
+        chip.style.display = 'inline-flex';
+
+        const nameInput = document.getElementById('leadName');
+        if (nameInput && !nameInput.value) nameInput.value = name;
+      }
+    }
+
+    function setupLeadForm(){
+      const form = document.getElementById('leadForm');
+      if (!form) return;
+
+      form.addEventListener('submit', function(event){
+        event.preventDefault();
+
+        const data = {
+          type: 'prodom_lead',
+          name: document.getElementById('leadName').value.trim(),
+          phone: document.getElementById('leadPhone').value.trim(),
+          goal: document.getElementById('leadGoal').value,
+          comment: document.getElementById('leadComment').value.trim(),
+          calc: {
+            purpose: document.getElementById('purpose').value,
+            area: document.getElementById('area').value,
+            floors: document.getElementById('floors').value,
+            land: document.getElementById('landSelect').value,
+            communications: document.getElementById('communications').value,
+            finish: document.getElementById('finish').value
+          }
+        };
+
+        const tg = window.Telegram && window.Telegram.WebApp;
+        if (tg && tg.sendData) {
+          tg.sendData(JSON.stringify(data));
+          if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+          if (tg.showAlert) tg.showAlert('Заявка отправлена. Менеджер свяжется с вами.');
+          return;
+        }
+
+        alert('Демо-заявка:\n' + JSON.stringify(data, null, 2));
+      });
+    }
+
+    updateCalc();
+    initTelegramMiniApp();
+    setupLeadForm();
+  </script>
+</body>
+</html>
